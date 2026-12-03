@@ -40,6 +40,23 @@ the title, and the GitHub lineup link (the Claude lineup links back to Alan's pr
 own browser, and Copy the plan is how they reach Alan. The JSON and the page live in the private workspace, never in this
 repo, because they carry the coordinator's name. Every other copy builds with `PRESET = null`.
 
+## A coordinator's ranking page
+
+`node src/build-rank.js --coordinator <their.json> --out <page.html>` (after `node build.js`, which writes the catalog it
+reads) builds a page where one coordinator rates every agent Must have, Nice to have or Not now, puts the must-haves in
+order, and sends the list to Alan. Source: `src/rank.html` (artifact form). Each card shows the outcome (the catalog's
+`result`, or the JSON's `rank.outcomes`), a picture (a screen from `img/`, or a drawn sample with made-up names for an agent
+with no screen), its status, and the coordinator's own words from a call (`rank.quotes`). No prices and no how-it-works.
+The build stops if a catalog agent is neither placed in a section nor named in `rank.leaveOut`, so a new agent can't go
+missing from someone's page.
+
+Publish it with the `img/` screens beside it and
+`capabilities: {"db": {"rules": [{"path": "rankings", "read": "admin", "write": "owner"}, {"path": "rankings/{self}", "read": "interact", "write": "interact"}]}, "user": {"scopes": ["profile"]}}`.
+A viewer who can write (an outside person only as an Editor; Viewer and Contributor invitees from outside are read-only)
+sends their list to `rankings/<their id>`, which only Alan reads: the page lists every saved list for him at the top, and
+Claude reads them with ArtifactData `list`, collection `rankings`. Everyone else gets Copy my list to text. The JSON and the
+page carry the coordinator's name, so both live in the private workspace (`../clients/`, `../pages/`), never here.
+
 ## Changing an agent
 
 1. Edit `src/explorer.html`. The `AGENTS` array is the catalog, and the Lineup is generated from it, so never edit the Lineup by hand. Layout changes to the Lineup go in `src/build-lineup.js`.

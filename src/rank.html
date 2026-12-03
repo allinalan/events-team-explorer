@@ -1,0 +1,587 @@
+<title>{{TITLE}}</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;800&family=Source+Sans+3:ital,wght@0,400;0,600;0,700;1,400&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: a navy header with Alan's note, a sticky tally bar, the agents in sections (a picture, the outcome, the
+   coordinator's own words, three rating buttons), then "Your list": must-haves in order, send or copy. The All In
+   Automation look from the Agent Explorer: navy + sunrise orange, Big Shoulders over Source Sans. */
+:root {
+  --bg: #F3F4F7; --surface: #FFFFFF; --surface-2: #F7F8FB; --ink: #16213A; --muted: #56627A; --line: #DCE0E8;
+  --sun: #DD6B1A; --sun-ink: #B04F0B; --sun-soft: #FCEDE1; --frame: #1B2335; --scrim: rgba(17, 26, 44, 0.72);
+  --shadow: 0 1px 2px rgba(17, 26, 44, 0.05), 0 10px 30px rgba(17, 26, 44, 0.10);
+  --ok: #1F7139; --ok-bg: #E2F3E7; --wip: #8A5300; --wip-bg: #FBEFD7; --pilot: #5B3FA0; --pilot-bg: #ECE6F8;
+  --bad: #B42318; --bad-bg: #FDECEA;
+  --navy: #111A2C; --navy-2: #1A2540; --navy-line: #2B3752; --navy-ink: #EEF1F6; --navy-muted: #AAB4C6; --gold: #F2B533;
+  --mock-bg: #E9ECF3; --on-sun: #FFFFFF;
+  --f-display: "Big Shoulders Display", "Arial Narrow", "Helvetica Neue", Arial, sans-serif;
+  --f-body: "Source Sans 3", "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+  --f-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0E1524; --surface: #162034; --surface-2: #1B2740; --ink: #E8ECF3; --muted: #A1ACBE; --line: #28334B;
+    --sun: #FF9A47; --sun-ink: #FFB173; --sun-soft: #33231A; --frame: #0A0F1A; --scrim: rgba(0, 0, 0, 0.78);
+    --shadow: 0 1px 2px rgba(0, 0, 0, 0.3), 0 10px 30px rgba(0, 0, 0, 0.35);
+    --ok: #7DD99D; --ok-bg: #173325; --wip: #F5C46A; --wip-bg: #3A2C12; --pilot: #C3A8F5; --pilot-bg: #2B2347;
+    --bad: #FF8A80; --bad-bg: #3A1A1A;
+    --navy: #0A101C; --navy-2: #141D30; --navy-line: #26324A; --navy-ink: #EEF1F6; --navy-muted: #A6B1C4; --gold: #F5BE45;
+    --mock-bg: #1F2A42; --on-sun: #1A1208;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0E1524; --surface: #162034; --surface-2: #1B2740; --ink: #E8ECF3; --muted: #A1ACBE; --line: #28334B;
+  --sun: #FF9A47; --sun-ink: #FFB173; --sun-soft: #33231A; --frame: #0A0F1A; --scrim: rgba(0, 0, 0, 0.78);
+  --shadow: 0 1px 2px rgba(0, 0, 0, 0.3), 0 10px 30px rgba(0, 0, 0, 0.35);
+  --ok: #7DD99D; --ok-bg: #173325; --wip: #F5C46A; --wip-bg: #3A2C12; --pilot: #C3A8F5; --pilot-bg: #2B2347;
+  --bad: #FF8A80; --bad-bg: #3A1A1A;
+  --navy: #0A101C; --navy-2: #141D30; --navy-line: #26324A; --navy-ink: #EEF1F6; --navy-muted: #A6B1C4; --gold: #F5BE45;
+  --mock-bg: #1F2A42; --on-sun: #1A1208;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body { background: var(--bg); color: var(--ink); font: 400 16px/1.5 var(--f-body); -webkit-font-smoothing: antialiased; }
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--navy); }
+.wrap { max-width: 1120px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+h1, h2, h3 { text-wrap: balance; margin: 0; }
+button { font: inherit; color: inherit; }
+:focus-visible { outline: 3px solid var(--sun); outline-offset: 2px; border-radius: 6px; }
+
+/* header */
+.hero { background: var(--navy); color: var(--navy-ink); margin-top: calc(-1 * env(safe-area-inset-top, 0px)); padding-top: env(safe-area-inset-top, 0px); }
+.hero .wrap { padding-block: 40px 34px; display: grid; gap: 14px; }
+.eyebrow { font: 500 12px/1.2 var(--f-mono); letter-spacing: .08em; text-transform: uppercase; color: var(--gold); margin: 0; }
+.hero h1 { font: 800 clamp(38px, 7vw, 64px)/0.95 var(--f-display); letter-spacing: .01em; text-transform: uppercase; max-width: 15ch; }
+.hero h1 span { color: var(--sun); }
+.note { max-width: 62ch; margin: 4px 0 0; padding: 14px 16px; border-radius: 12px; background: var(--navy-2); border: 1px solid var(--navy-line); color: var(--navy-ink); font-size: 17px; }
+.note b { color: var(--gold); font-weight: 700; }
+.legend { display: flex; flex-wrap: wrap; gap: 8px 18px; margin: 2px 0 0; padding: 0; list-style: none; color: var(--navy-muted); font-size: 14px; }
+.legend li { display: flex; align-items: center; gap: 8px; }
+.legend .dot { width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; font: 800 13px/1 var(--f-display); background: var(--navy-2); border: 1px solid var(--navy-line); color: var(--gold); }
+
+/* sticky tally */
+.tally { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5; background: color-mix(in srgb, var(--surface) 94%, transparent); backdrop-filter: blur(8px); border-bottom: 1px solid var(--line); }
+.tally .wrap { padding-block: 10px; display: flex; align-items: center; gap: 10px 14px; flex-wrap: wrap; }
+.tally .count { font-weight: 700; font-variant-numeric: tabular-nums; }
+.bar { flex: 1 1 120px; height: 6px; border-radius: 3px; background: var(--line); overflow: hidden; min-width: 80px; }
+.bar i { display: block; height: 100%; width: 0; background: var(--sun); transition: width .25s ease; }
+.pills { display: flex; gap: 6px; flex-wrap: wrap; }
+.pill { flex: none; white-space: nowrap; font: 600 13px/1 var(--f-body); padding: 6px 10px; border-radius: 999px; background: var(--surface-2); border: 1px solid var(--line); font-variant-numeric: tabular-nums; }
+.pill.hot { background: var(--sun); border-color: var(--sun); color: var(--on-sun); }
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 10px 18px; border-radius: 10px; border: 1px solid var(--line); background: var(--surface); font-weight: 700; cursor: pointer; text-decoration: none; color: var(--ink); }
+.btn:hover { border-color: var(--muted); }
+.btn.primary { background: var(--sun); border-color: var(--sun); color: var(--on-sun); }
+.btn.primary:hover { filter: brightness(1.05); }
+.btn.sm { min-height: 36px; padding: 6px 14px; font-size: 14px; }
+.btn[disabled] { opacity: .55; cursor: default; }
+
+/* owner panel */
+.owner { margin-top: 24px; padding: 18px; border-radius: 14px; border: 1px dashed var(--muted); background: var(--surface); display: grid; gap: 12px; }
+.owner h2 { font: 800 24px/1 var(--f-display); text-transform: uppercase; }
+.owner .saved { border-top: 1px solid var(--line); padding-top: 12px; display: grid; gap: 4px; }
+.owner .who { font-weight: 700; }
+.owner p { margin: 0; }
+
+/* sections and cards */
+main { padding-block: 8px 24px; }
+.sec { padding-top: 34px; display: grid; gap: 16px; }
+.sec-head { display: grid; gap: 4px; }
+.sec-head h2 { font: 800 clamp(28px, 4.4vw, 38px)/1 var(--f-display); text-transform: uppercase; letter-spacing: .01em; }
+.sec-head p { margin: 0; color: var(--muted); max-width: 62ch; }
+.grid { display: grid; gap: 18px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; overflow: hidden; display: flex; flex-direction: column; box-shadow: var(--shadow); transition: border-color .15s ease, box-shadow .15s ease; }
+.card[data-rate="must"] { border-color: var(--sun); box-shadow: 0 0 0 2px var(--sun), var(--shadow); }
+.card[data-rate="not"] .visual, .card[data-rate="not"] .outcome, .card[data-rate="not"] .said { opacity: .5; }
+.visual { position: relative; aspect-ratio: 16 / 10; max-width: 100%; background: var(--mock-bg); overflow: hidden; border: 0; padding: 0; width: 100%; display: block; text-align: left; }
+button.visual { cursor: zoom-in; }
+.visual .rankno { position: absolute; top: 10px; left: 10px; z-index: 3; min-width: 38px; height: 38px; padding: 0 8px; border-radius: 19px; background: var(--sun); color: var(--on-sun); font: 800 22px/38px var(--f-display); text-align: center; box-shadow: 0 2px 8px rgba(0, 0, 0, .25); }
+.visual .zoom { position: absolute; right: 10px; bottom: 10px; z-index: 3; font: 600 12px/1 var(--f-body); padding: 6px 9px; border-radius: 999px; background: rgba(17, 26, 44, .78); color: #fff; }
+.browser { position: absolute; left: 7%; top: 10%; width: 86%; border-radius: 8px 8px 0 0; overflow: hidden; background: var(--frame); box-shadow: 0 8px 24px rgba(0, 0, 0, .22); }
+.browser .chrome { height: 14px; display: flex; gap: 4px; align-items: center; padding: 0 7px; }
+.browser .chrome i { width: 5px; height: 5px; border-radius: 50%; background: #5A6478; }
+.browser img { display: block; width: 100%; height: auto; }
+.duo .browser { left: 5%; width: 74%; }
+.phone { position: absolute; top: 9%; left: 50%; transform: translateX(-50%); width: 40%; border-radius: 18px; padding: 5px; background: var(--frame); box-shadow: 0 8px 24px rgba(0, 0, 0, .25); }
+.phone img { display: block; width: 100%; height: auto; border-radius: 13px; }
+.duo .phone { left: auto; right: 5%; transform: none; width: 27%; top: 20%; }
+.mockphone { position: absolute; top: 9%; left: 50%; transform: translateX(-50%); width: min(64%, 230px); bottom: -24px; border-radius: 22px; padding: 14px 10px; background: var(--surface); border: 5px solid var(--frame); display: flex; flex-direction: column; gap: 7px; box-shadow: 0 8px 24px rgba(0, 0, 0, .18); }
+.bub { max-width: 88%; padding: 7px 10px; border-radius: 14px; font-size: 12.5px; line-height: 1.3; }
+.bub.me { align-self: flex-end; background: var(--sun); color: var(--on-sun); border-bottom-right-radius: 4px; }
+.bub.them { align-self: flex-start; background: var(--surface-2); border: 1px solid var(--line); border-bottom-left-radius: 4px; }
+.bub.sys { align-self: center; max-width: 100%; text-align: center; color: var(--muted); font-size: 11.5px; background: none; padding: 2px 4px; }
+.mockcard { position: absolute; left: 8%; right: 8%; top: 11%; border-radius: 12px; background: var(--surface); border: 1px solid var(--line); box-shadow: 0 8px 24px rgba(0, 0, 0, .14); padding: 10px 12px; display: grid; gap: 6px; font-size: 13px; }
+.mockcard .mt { font: 500 10.5px/1.2 var(--f-mono); letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+.mrow { display: flex; align-items: center; justify-content: space-between; gap: 8px; border-top: 1px solid var(--line); padding-top: 6px; min-width: 0; }
+.mrow > span:first-child { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mrow b { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.chip { font: 600 11px/1 var(--f-body); padding: 4px 7px; border-radius: 999px; white-space: nowrap; background: var(--surface-2); color: var(--muted); }
+.chip.ok { background: var(--ok-bg); color: var(--ok); } .chip.bad { background: var(--bad-bg); color: var(--bad); } .chip.wip { background: var(--wip-bg); color: var(--wip); }
+.mfoot { font-size: 12px; color: var(--muted); }
+.mfoot.go { justify-self: start; background: var(--sun); color: var(--on-sun); font-weight: 700; padding: 5px 10px; border-radius: 8px; }
+.prog { display: grid; grid-template-columns: minmax(0, 1fr) 70px auto; gap: 8px; align-items: center; border-top: 1px solid var(--line); padding-top: 6px; }
+.prog .pb { height: 6px; border-radius: 3px; background: var(--line); overflow: hidden; } .prog .pb i { display: block; height: 100%; background: var(--ok); }
+.prog b { font-variant-numeric: tabular-nums; font-size: 12px; }
+.body { padding: 16px 16px 16px; display: flex; flex-direction: column; gap: 10px; flex: 1; }
+.top { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
+.top h3 { font: 800 24px/1.05 var(--f-display); text-transform: uppercase; letter-spacing: .01em; min-width: 0; }
+.st { font: 600 11.5px/1 var(--f-body); padding: 5px 8px; border-radius: 999px; white-space: nowrap; margin-top: 2px; }
+.st.live { background: var(--ok-bg); color: var(--ok); } .st.pilot { background: var(--pilot-bg); color: var(--pilot); } .st.dev { background: var(--wip-bg); color: var(--wip); }
+.outcome { margin: 0; font-size: 17px; line-height: 1.45; }
+.said { margin: 0; padding: 8px 12px; border-left: 3px solid var(--sun); background: var(--sun-soft); border-radius: 0 8px 8px 0; font-size: 15px; }
+.said .lbl { display: block; font: 500 10.5px/1.4 var(--f-mono); letter-spacing: .06em; text-transform: uppercase; color: var(--sun-ink); }
+.rate { margin-top: auto; padding-top: 4px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+.rate button { min-height: 44px; padding: 8px 4px; border-radius: 10px; border: 1px solid var(--line); background: var(--surface-2); font-weight: 700; font-size: 14px; cursor: pointer; line-height: 1.15; }
+.rate button:hover { border-color: var(--muted); }
+.rate button[aria-pressed="true"][data-v="must"] { background: var(--sun); border-color: var(--sun); color: var(--on-sun); }
+.rate button[aria-pressed="true"][data-v="nice"] { background: var(--ink); border-color: var(--ink); color: var(--surface); }
+.rate button[aria-pressed="true"][data-v="not"] { background: var(--line); border-color: var(--muted); color: var(--ink); }
+
+/* your list */
+.list { margin-top: 44px; padding-block: 28px; background: var(--navy); color: var(--navy-ink); }
+.list .wrap { display: grid; gap: 18px; }
+.list h2 { font: 800 clamp(34px, 6vw, 52px)/0.95 var(--f-display); text-transform: uppercase; }
+.list h2 span { color: var(--sun); }
+.list .lede { margin: 0; color: var(--navy-muted); max-width: 62ch; }
+.cols { display: grid; gap: 18px; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); align-items: start; }
+.box { background: var(--navy-2); border: 1px solid var(--navy-line); border-radius: 14px; padding: 16px; display: grid; gap: 10px; min-width: 0; }
+.box h3 { font: 500 12px/1.2 var(--f-mono); letter-spacing: .08em; text-transform: uppercase; color: var(--gold); }
+.must { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.must li { display: grid; grid-template-columns: 40px minmax(0, 1fr) auto; gap: 10px; align-items: center; background: var(--navy); border: 1px solid var(--navy-line); border-radius: 10px; padding: 8px 10px; }
+.must .pos { font: 800 28px/1 var(--f-display); color: var(--sun); text-align: center; font-variant-numeric: tabular-nums; }
+.must .nm { font-weight: 700; min-width: 0; }
+.must .nm small { display: block; font-weight: 400; color: var(--navy-muted); font-size: 13px; }
+.must .mv { display: flex; gap: 4px; }
+.must .mv button { width: 40px; height: 40px; border-radius: 8px; border: 1px solid var(--navy-line); background: var(--navy-2); color: var(--navy-ink); cursor: pointer; display: grid; place-items: center; }
+.must .mv button[disabled] { opacity: .3; cursor: default; }
+.tags { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; }
+.tags li { padding: 6px 10px; border-radius: 999px; background: var(--navy); border: 1px solid var(--navy-line); font-size: 14px; }
+.tags.dim li { color: var(--navy-muted); }
+.empty { margin: 0; color: var(--navy-muted); font-size: 15px; }
+.left { margin: 0; font-size: 15px; color: var(--gold); }
+.left button { background: none; border: 0; padding: 0; color: var(--gold); text-decoration: underline; cursor: pointer; font-weight: 700; }
+label.lbl2 { font: 500 12px/1.2 var(--f-mono); letter-spacing: .08em; text-transform: uppercase; color: var(--gold); }
+textarea { width: 100%; min-height: 92px; resize: vertical; border-radius: 10px; border: 1px solid var(--navy-line); background: var(--navy); color: var(--navy-ink); padding: 10px 12px; font: 400 16px/1.45 var(--f-body); }
+.actions { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.list .btn:not(.primary) { background: var(--navy-2); border-color: var(--navy-line); color: var(--navy-ink); }
+.msg { margin: 0; min-height: 1.5em; color: var(--navy-ink); }
+.msg.good { color: var(--gold); font-weight: 700; }
+#copyText { min-height: 160px; font: 400 14px/1.45 var(--f-mono); }
+footer { padding-block: 22px 30px; color: var(--muted); font-size: 13px; }
+
+/* lightbox */
+.lb { position: fixed; inset: 0; z-index: 20; background: var(--scrim); display: grid; place-items: center; padding: calc(16px + env(safe-area-inset-top, 0px)) max(16px, env(safe-area-inset-right, 0px)) calc(16px + env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px)); }
+.lb-in { width: min(1100px, 100%); max-height: 100%; overflow: auto; background: var(--surface); border-radius: 14px; padding: 14px; display: grid; gap: 12px; }
+.lb-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+.lb-head h3 { font: 800 26px/1 var(--f-display); text-transform: uppercase; }
+.lb-imgs { display: flex; gap: 14px; flex-wrap: wrap; justify-content: center; align-items: flex-start; }
+.lb-imgs img { max-width: 100%; height: auto; border-radius: 8px; border: 1px solid var(--line); }
+.lb-imgs img.tall { max-height: 78vh; width: auto; }
+.lb p { margin: 0; color: var(--muted); font-size: 14px; }
+
+@media (max-width: 760px) { .cols { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 420px) { .rate button { font-size: 13px; } .top h3 { font-size: 22px; } }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+
+<header class="hero">
+  <div class="wrap">
+    <p class="eyebrow" id="eyebrow"></p>
+    <h1 id="heading"></h1>
+    <p class="note" id="note"></p>
+    <ol class="legend" aria-label="How this page works">
+      <li><span class="dot">1</span>Rate each one</li>
+      <li><span class="dot">2</span>Put your must-haves in order</li>
+      <li><span class="dot">3</span>Send it to Alan</li>
+    </ol>
+  </div>
+</header>
+
+<div class="tally" id="tally">
+  <div class="wrap">
+    <span class="count" id="count">0 of 0 rated</span>
+    <span class="bar" aria-hidden="true"><i id="barFill"></i></span>
+    <span class="pills" id="pills"></span>
+    <a class="btn sm primary" href="#list" id="toList">My list</a>
+  </div>
+</div>
+
+<main>
+  <div class="wrap">
+    <section class="owner" id="owner" hidden aria-labelledby="ownerTitle">
+      <h2 id="ownerTitle">Lists saved here</h2>
+      <p class="mfoot" id="ownerState">Loading the saved lists...</p>
+      <div id="ownerLists"></div>
+    </section>
+    <div id="sections"></div>
+  </div>
+</main>
+
+<section class="list" id="list" aria-labelledby="listTitle">
+  <div class="wrap">
+    <h2 id="listTitle">Your <span>list</span></h2>
+    <p class="lede" id="listLede">Your must-haves, in the order you want them running. Use the arrows to move one up or down.</p>
+    <div class="cols">
+      <div class="box">
+        <h3>Must have, in order</h3>
+        <ol class="must" id="mustList"></ol>
+        <p class="empty" id="mustEmpty">Nothing yet. Tap Must have on the agents you want first.</p>
+      </div>
+      <div class="box">
+        <h3>Nice to have</h3>
+        <ul class="tags" id="niceList"></ul>
+        <p class="empty" id="niceEmpty">None yet.</p>
+        <h3>Not now</h3>
+        <ul class="tags dim" id="notList"></ul>
+        <p class="empty" id="notEmpty">None yet.</p>
+        <p class="left" id="leftLine" hidden></p>
+      </div>
+    </div>
+    <label class="lbl2" for="noteBox">Anything else I should know?</label>
+    <textarea id="noteBox" placeholder="Something missing, a must-have with a deadline, who else should see this..."></textarea>
+    <div class="actions">
+      <button class="btn primary" type="button" id="sendBtn" hidden>Send my list to Alan</button>
+      <button class="btn" type="button" id="copyBtn">Copy my list</button>
+    </div>
+    <p class="msg" id="saveMsg" role="status"></p>
+    <textarea id="copyText" readonly hidden aria-label="Your list as text"></textarea>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap" id="foot"></div>
+</footer>
+
+<div class="lb" id="lb" hidden role="dialog" aria-modal="true" aria-labelledby="lbTitle">
+  <div class="lb-in">
+    <div class="lb-head"><h3 id="lbTitle"></h3><button class="btn sm" type="button" id="lbClose">Close</button></div>
+    <div class="lb-imgs" id="lbImgs"></div>
+    <p id="lbNote"></p>
+  </div>
+</div>
+
+<script>
+(function () {
+'use strict';
+const DATA = /*RANK_DATA*/null;
+if (!DATA) { document.getElementById('sections').textContent = 'This page was opened from its template. Build it with node src/build-rank.js.'; return; }
+
+const $ = (s) => document.querySelector(s);
+const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const ORDER = DATA.sections.flatMap((s) => s.agents);
+const A = DATA.agents;
+const LABEL = { must: 'Must have', nice: 'Nice to have', not: 'Not now' };
+
+/* ---------- pictures ---------- */
+// Sample screens published beside the page (img/). Each image is created with createElement, so the page's source
+// holds no image tag whose source is code (claude.ai reads the source before a page can be shared).
+const SHOTS = {
+  'schedule-board': { kind: 'browser', imgs: [['img/board.jpg', 1200, 759]] },
+  'rep-assistant': { kind: 'phone', imgs: [['img/sunny.jpg', 600, 1298]] },
+  'season-dashboard': { kind: 'duo', imgs: [['img/etd.jpg', 1200, 759], ['img/rep.jpg', 600, 1000]] },
+  'picking-order': { kind: 'browser', imgs: [['img/picking-order.jpg', 1200, 864]] },
+  'stat-reminder': { kind: 'browser', imgs: [['img/stat-audit.jpg', 1200, 864]] },
+  'event-analyzer': { kind: 'browser', imgs: [['img/analyzer.jpg', 1200, 760]], real: true },
+  'stat-assistant': { kind: 'phone', imgs: [['img/stats-card.jpg', 600, 1298]] },
+};
+// Drawn pictures for agents with no screen of their own. Made-up names and numbers.
+const list = (title, rows, foot, go) => `<div class="mockcard"><span class="mt">${esc(title)}</span>${rows.map((r) => `<div class="mrow"><span>${esc(r[0])}</span>${r[2] !== undefined ? `<span class="chip ${esc(r[2])}">${esc(r[1])}</span>` : `<b>${esc(r[1])}</b>`}</div>`).join('')}${foot ? `<span class="mfoot${go ? ' go' : ''}">${esc(foot)}</span>` : ''}</div>`;
+const phone = (bubs) => `<div class="mockphone">${bubs.map((b) => `<div class="bub ${b[0]}">${esc(b[1])}</div>`).join('')}</div>`;
+const prog = (title, rows, foot) => `<div class="mockcard"><span class="mt">${esc(title)}</span>${rows.map((r) => `<div class="prog"><span>${esc(r[0])}</span><span class="pb"><i style="width:${Math.round(100 * r[1] / r[2])}%"></i></span><b>${esc(r[3] || (r[1] + '/' + r[2]))}</b></div>`).join('')}${foot ? `<span class="mfoot">${esc(foot)}</span>` : ''}</div>`;
+const MOCKS = {
+  'booking-check': () => list('Booking check · this week', [['Fall Home Show', 'Booked', 'ok'], ['Lakeside Craft Fair', 'Staffed, not booked', 'bad'], ['Harvest Market', 'Date moved', 'wip']], 'Texts drafted for the 4 reps on them'),
+  'show-research': () => list('Before the picking meeting', [['Spring Home Show', 'Dates confirmed', 'ok'], ['County Fair', 'Applications open Feb 3', 'wip'], ['Garden Expo', 'Deadline Jan 20', 'bad']], 'Found on each show\'s own page'),
+  'booking-request': () => list('Booking requests', [['Fall Home Show', 'Submitted', 'ok'], ['Harvest Market', 'Submitted', 'ok'], ['Holiday Bazaar', 'Submitted', 'ok']], 'Each one read back from VectorConnect'),
+  'shift-cost': () => list('Show charges · week of Jan 12', [['Jordan P. · 2 shifts', '$170.00'], ['Maya R. · 1 shift', '$85.00'], ['Chris D. · half shift', '$42.50']], 'Approve 14 charges', true),
+  'coordinator-pay': () => list('Coordinator pay · December', [['Event sales', '$48,210'], ['Reps charged', '23'], ['Ties out to the penny', 'Yes', 'ok']], 'Filed after you approve'),
+  'team-text': () => phone([['me', 'Hey Maya - your advanced events training is May 15 at 7pm. See you there'], ['sys', 'Sent to 12 people, each as their own text']]),
+  'meeting-reminder': () => phone([['me', 'Hey Chris - team meeting tomorrow at 6:30pm at the office'], ['them', 'Got it, see you there'], ['sys', 'Sent the day before, every time']]),
+  'shift-coverage': () => phone([['sys', 'Maya asked you to cover Saturday at Harvest Market'], ['me', 'YES'], ['sys', 'Done. The schedule shows you on Saturday, and Maya got a text']]),
+  'freshmen-onboarding': () => prog('January class · 9 freshmen', [['Contract signed', 9, 9], ['Training done', 7, 9], ['First meeting', 6, 9]], '2 need a hand this week'),
+  'freshmen-training': () => prog('Before their first show', [['Ava', 6, 6, 'Ready'], ['Noah', 4, 6, 'Halfway'], ['Liam', 1, 6, 'Started']], 'Where each freshman is'),
+};
+function addImg(parent, src, w, h, alt, cls) {
+  const i = document.createElement('img');
+  i.src = src; i.width = w; i.height = h; i.alt = alt; i.loading = 'lazy'; i.decoding = 'async';
+  if (cls) i.className = cls;
+  parent.appendChild(i);
+  return i;
+}
+function visual(id) {
+  const a = A[id], s = SHOTS[id];
+  let el;
+  if (s) {
+    el = document.createElement('button');
+    el.type = 'button'; el.className = 'visual' + (s.kind === 'duo' ? ' duo' : '');
+    el.setAttribute('aria-label', 'See the ' + a.name + ' screen larger');
+    el.dataset.zoom = id;
+    s.imgs.forEach((im, k) => {
+      const isPhone = s.kind === 'phone' || (s.kind === 'duo' && k === 1);
+      const f = document.createElement('div');
+      if (isPhone) f.className = 'phone';
+      else { f.className = 'browser'; f.innerHTML = '<div class="chrome"><i></i><i></i><i></i></div>'; }
+      addImg(f, im[0], im[1], im[2], '');
+      el.appendChild(f);
+    });
+    const z = document.createElement('span'); z.className = 'zoom'; z.textContent = 'Tap to see it larger'; el.appendChild(z);
+  } else {
+    el = document.createElement('div');
+    el.className = 'visual';
+    el.setAttribute('aria-hidden', 'true');
+    el.innerHTML = MOCKS[id] ? MOCKS[id]() : '';
+  }
+  const r = document.createElement('span'); r.className = 'rankno'; r.hidden = true; el.appendChild(r);
+  return el;
+}
+
+/* ---------- state (this browser) ---------- */
+const KEY = DATA.storageKey;
+let state = { rate: {}, order: [], note: '', sentAt: null };
+try { const s = JSON.parse(localStorage.getItem(KEY) || 'null'); if (s && typeof s === 'object') state = Object.assign(state, s); } catch (e) { /* no storage here: the page still works for this visit */ }
+state.order = (state.order || []).filter((id) => A[id] && state.rate[id] === 'must');
+Object.keys(state.rate).forEach((id) => { if (!A[id]) delete state.rate[id]; });
+ORDER.forEach((id) => { if (state.rate[id] === 'must' && !state.order.includes(id)) state.order.push(id); });
+function keep() { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) { /* ignore */ } }
+
+/* ---------- build the page ---------- */
+$('#eyebrow').textContent = DATA.eyebrow;
+$('#heading').innerHTML = esc(DATA.heading).replace(/(run first)/, '<span>$1</span>');
+$('#note').innerHTML = DATA.note.split(' - ').length > 1 ? '<b>' + esc(DATA.note.split(' - ')[0]) + ' -</b> ' + esc(DATA.note.split(' - ').slice(1).join(' - ')) : esc(DATA.note);
+$('#foot').textContent = 'All In Automation · Alan Hernandez. The screens are samples with made-up names and numbers, except the Event Analyzer\'s team totals, which are Rising Sun\'s. Your list is kept in this browser until you send it.';
+
+const secWrap = $('#sections');
+DATA.sections.forEach((s, si) => {
+  const sec = document.createElement('section');
+  sec.className = 'sec'; sec.setAttribute('aria-labelledby', 'sec' + si);
+  sec.innerHTML = `<div class="sec-head"><h2 id="sec${si}">${esc(s.title)}</h2>${s.sub ? `<p>${esc(s.sub)}</p>` : ''}</div>`;
+  const grid = document.createElement('div'); grid.className = 'grid';
+  s.agents.forEach((id) => {
+    const a = A[id];
+    const card = document.createElement('article');
+    card.className = 'card'; card.id = 'a-' + id; card.setAttribute('aria-labelledby', 'n-' + id);
+    card.appendChild(visual(id));
+    const body = document.createElement('div'); body.className = 'body';
+    const st = DATA.status[a.status] || ['', ''];
+    body.innerHTML = `<div class="top"><h3 id="n-${esc(id)}">${esc(a.name)}</h3><span class="st ${esc(st[0])}">${esc(st[1])}</span></div>
+      <p class="outcome">${esc(a.outcome)}</p>
+      ${a.quote ? `<p class="said"><span class="lbl">You said, ${esc(a.quote.when)}</span>"${esc(a.quote.text)}"</p>` : ''}
+      <div class="rate" role="group" aria-label="${esc(a.name)}: how much do you want it?">
+        <button type="button" data-id="${esc(id)}" data-v="must" aria-pressed="false">Must have</button>
+        <button type="button" data-id="${esc(id)}" data-v="nice" aria-pressed="false">Nice to have</button>
+        <button type="button" data-id="${esc(id)}" data-v="not" aria-pressed="false">Not now</button>
+      </div>`;
+    card.appendChild(body);
+    grid.appendChild(card);
+  });
+  sec.appendChild(grid);
+  secWrap.appendChild(sec);
+});
+$('#noteBox').value = state.note || '';
+
+/* ---------- render ---------- */
+function render() {
+  const n = { must: 0, nice: 0, not: 0 };
+  ORDER.forEach((id) => {
+    const v = state.rate[id] || '';
+    if (n[v] !== undefined) n[v]++;
+    const card = document.getElementById('a-' + id);
+    card.dataset.rate = v;
+    card.querySelectorAll('.rate button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.v === v)));
+    const rk = card.querySelector('.rankno'); const pos = state.order.indexOf(id);
+    rk.hidden = pos < 0; rk.textContent = pos < 0 ? '' : String(pos + 1);
+  });
+  const rated = n.must + n.nice + n.not, total = ORDER.length;
+  $('#count').textContent = rated + ' of ' + total + ' rated';
+  $('#barFill').style.width = Math.round(100 * rated / total) + '%';
+  $('#pills').innerHTML = `<span class="pill hot">${n.must} must</span><span class="pill">${n.nice} nice</span><span class="pill">${n.not} not now</span>`;
+
+  const ml = $('#mustList'); ml.innerHTML = '';
+  state.order.forEach((id, i) => {
+    const li = document.createElement('li');
+    li.innerHTML = `<span class="pos">${i + 1}</span><span class="nm">${esc(A[id].name)}<small>${esc(A[id].outcome)}</small></span>
+      <span class="mv"><button type="button" data-mv="up" data-id="${esc(id)}" aria-label="Move ${esc(A[id].name)} up"${i === 0 ? ' disabled' : ''}><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 15l6-6 6 6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button type="button" data-mv="down" data-id="${esc(id)}" aria-label="Move ${esc(A[id].name)} down"${i === state.order.length - 1 ? ' disabled' : ''}><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button></span>`;
+    ml.appendChild(li);
+  });
+  $('#mustEmpty').hidden = state.order.length > 0;
+  [['nice', '#niceList', '#niceEmpty'], ['not', '#notList', '#notEmpty']].forEach(([v, ul, em]) => {
+    const ids = ORDER.filter((id) => state.rate[id] === v);
+    $(ul).innerHTML = ids.map((id) => `<li>${esc(A[id].name)}</li>`).join('');
+    $(em).hidden = ids.length > 0;
+  });
+  const left = ORDER.filter((id) => !state.rate[id]);
+  const ll = $('#leftLine');
+  ll.hidden = left.length === 0;
+  if (left.length) ll.innerHTML = `${left.length} still to rate. <button type="button" id="nextBtn">Show me the next one</button>`;
+  renderSend();
+}
+
+/* ---------- actions ---------- */
+document.addEventListener('click', (e) => {
+  const rb = e.target.closest('.rate button');
+  if (rb) {
+    const id = rb.dataset.id, v = rb.dataset.v;
+    const was = state.rate[id];
+    if (was === v) { delete state.rate[id]; } else { state.rate[id] = v; }
+    if (state.rate[id] === 'must' && !state.order.includes(id)) state.order.push(id);
+    if (state.rate[id] !== 'must') state.order = state.order.filter((x) => x !== id);
+    changed(); return;
+  }
+  const mv = e.target.closest('[data-mv]');
+  if (mv && !mv.disabled) {
+    const id = mv.dataset.id, i = state.order.indexOf(id), j = mv.dataset.mv === 'up' ? i - 1 : i + 1;
+    if (i >= 0 && j >= 0 && j < state.order.length) { state.order.splice(i, 1); state.order.splice(j, 0, id); changed(); const b = document.querySelector(`[data-mv="${mv.dataset.mv}"][data-id="${id}"]`); if (b && !b.disabled) b.focus(); }
+    return;
+  }
+  if (e.target.id === 'nextBtn') {
+    const id = ORDER.find((x) => !state.rate[x]);
+    if (id) { const c = document.getElementById('a-' + id); c.scrollIntoView({ behavior: 'smooth', block: 'center' }); const b = c.querySelector('.rate button'); if (b) b.focus({ preventScroll: true }); }
+    return;
+  }
+  const z = e.target.closest('[data-zoom]');
+  if (z) { openLb(z.dataset.zoom); return; }
+});
+let noteTimer = null;
+$('#noteBox').addEventListener('input', () => { clearTimeout(noteTimer); noteTimer = setTimeout(() => { state.note = $('#noteBox').value; changed(); }, 400); });
+function changed() { if (state.sentAt) state.dirty = true; keep(); render(); }
+
+/* ---------- the list as text ---------- */
+function listText() {
+  const out = [DATA.first + '\'s agent list'];
+  out.push('', 'Must have:');
+  if (state.order.length) state.order.forEach((id, i) => out.push((i + 1) + '. ' + A[id].name)); else out.push('(none yet)');
+  const nice = ORDER.filter((id) => state.rate[id] === 'nice').map((id) => A[id].name);
+  const not = ORDER.filter((id) => state.rate[id] === 'not').map((id) => A[id].name);
+  out.push('', 'Nice to have: ' + (nice.join(', ') || 'none'), 'Not now: ' + (not.join(', ') || 'none'));
+  const left = ORDER.filter((id) => !state.rate[id]).length;
+  if (left) out.push('Not rated yet: ' + left);
+  if ((state.note || '').trim()) out.push('', 'Note: ' + state.note.trim());
+  return out.join('\n');
+}
+$('#copyBtn').addEventListener('click', () => {
+  const t = listText();
+  const show = () => { const ta = $('#copyText'); ta.value = t; ta.hidden = false; ta.focus(); ta.select(); say('Select all of this and copy it, then text it to Alan.'); };
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(t).then(() => say(sendMode ? 'Copied. You can paste it in a text to Alan too.' : 'Copied. Paste it in a text to Alan.', true), show);
+  } else show();
+});
+function say(t, good) { const m = $('#saveMsg'); m.textContent = t; m.classList.toggle('good', !!good); }
+
+/* ---------- saving to Alan (db) ---------- */
+let db = null, uid = null, sendMode = false, sending = false;
+const when = (iso) => { try { return new Date(iso).toLocaleString('en-US', { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }); } catch (e) { return ''; } };
+function renderSend() {
+  const b = $('#sendBtn');
+  b.hidden = !sendMode;
+  if (!sendMode) return;
+  b.disabled = sending || (!!state.sentAt && !state.dirty);
+  b.textContent = sending ? 'Sending...' : (state.sentAt ? (state.dirty ? 'Send the update to Alan' : 'Sent to Alan') : 'Send my list to Alan');
+}
+function body() {
+  const item = (id) => ({ id: id, name: A[id].name });
+  return {
+    page: DATA.page,
+    must: state.order.map(item),
+    nice: ORDER.filter((id) => state.rate[id] === 'nice').map(item),
+    not: ORDER.filter((id) => state.rate[id] === 'not').map(item),
+    unrated: ORDER.filter((id) => !state.rate[id]).length,
+    note: String(state.note || '').slice(0, 4000),
+    updatedAt: new Date().toISOString(),
+  };
+}
+$('#sendBtn').addEventListener('click', async () => {
+  if (!db || !uid || sending) return;
+  sending = true; renderSend(); say('Sending...');
+  const ref = db.doc('rankings/' + uid), doc = body();
+  const attempt = () => ref.set(doc);
+  try {
+    try { await attempt(); } catch (e) { if (e && e.code === 'unavailable') { await new Promise((r) => setTimeout(r, 800 + Math.random() * 800)); await attempt(); } else throw e; }
+    state.sentAt = doc.updatedAt; state.dirty = false; keep();
+    say('Sent to Alan, ' + when(doc.updatedAt) + '. Change anything and you can send the update.', true);
+  } catch (e) {
+    const code = e && e.code;
+    if (code === 'invalid_argument' || code === 'not_granted' || code === 'revoked' || code === 'capability_disabled') {
+      sendMode = false; say('This page can\'t send for you yet. Tap Copy my list and text it to Alan.');
+    } else if (code === 'quota_exceeded') { say('The page is full and couldn\'t save. Tap Copy my list and text it to Alan.'); }
+    else { say('That didn\'t go through. Try again in a minute, or copy your list and text it to Alan.'); }
+  }
+  sending = false; renderSend();
+});
+async function lightUp() {
+  const c = window.claude;
+  if (!c || typeof c.use !== 'function') { say('Your list stays in this browser. When it looks right, tap Copy my list and text it to Alan.'); return; }
+  let user = null;
+  try { [db, user] = await Promise.all([c.use('db'), c.use('user')]); } catch (e) { db = null; }
+  if (user) { try { uid = await user.id(); } catch (e) { uid = null; } }
+  let canWrite = null, owner = false;
+  if (user) {
+    try { canWrite = await user.can('data.write'); } catch (e) { canWrite = null; }
+    try { owner = !!(await user.isOwner()); } catch (e) { owner = false; }
+  }
+  sendMode = !!(db && uid && canWrite !== false);
+  if (!sendMode) say('When your list looks right, tap Copy my list and text it to Alan.');
+  else if (state.sentAt) say('Sent to Alan, ' + when(state.sentAt) + (state.dirty ? '. You\'ve changed it since: send the update.' : '.'), !state.dirty);
+  render();
+  if (db && uid && !owner) {
+    try {
+      const snap = await db.doc('rankings/' + uid).get();
+      const d = snap.exists ? snap.data() : null;
+      if (d && Array.isArray(d.must) && (!state.sentAt || String(d.updatedAt) > String(state.sentAt)) && !Object.keys(state.rate).length) {
+        const take = (arr, v) => (Array.isArray(arr) ? arr : []).forEach((x) => { if (x && A[x.id]) state.rate[x.id] = v; });
+        take(d.must, 'must'); take(d.nice, 'nice'); take(d.not, 'not');
+        state.order = d.must.map((x) => x && x.id).filter((id) => A[id]);
+        state.note = typeof d.note === 'string' ? d.note : ''; $('#noteBox').value = state.note;
+        state.sentAt = String(d.updatedAt || ''); state.dirty = false; keep(); render();
+        say('This is the list you sent on ' + when(state.sentAt) + '.', true);
+      }
+    } catch (e) { /* reading back is a convenience only */ }
+  }
+  if (db && owner) watchSaved(user);
+}
+function watchSaved(user) {
+  const box = $('#owner'), st = $('#ownerState'), out = $('#ownerLists');
+  box.hidden = false;
+  const timer = setTimeout(() => { st.textContent = 'The saved lists can\'t be reached yet.'; }, 10000);
+  db.collection('rankings').onSnapshot(async (snap) => {
+    if (!snap.metadata.fromCache) clearTimeout(timer);
+    st.textContent = snap.empty ? 'Nothing saved yet. When ' + DATA.first + ' taps Send my list, it shows up here.' : snap.size + (snap.size === 1 ? ' list saved.' : ' lists saved.');
+    const ids = snap.docs.map((d) => d.id);
+    let names = {};
+    try { names = ids.length && user ? await user.profiles(ids) : {}; } catch (e) { names = {}; }
+    out.innerHTML = '';
+    snap.docs.forEach((d) => {
+      const v = d.data() || {};
+      const nm = (arr) => (Array.isArray(arr) ? arr : []).map((x) => (x && typeof x.name === 'string' ? x.name : '?'));
+      const div = document.createElement('div'); div.className = 'saved';
+      const who = document.createElement('p'); who.className = 'who';
+      who.textContent = ((names[d.id] && names[d.id].name) || 'Someone') + ' · sent ' + when(v.updatedAt);
+      const m = document.createElement('p'); m.textContent = 'Must have: ' + (nm(v.must).map((x, i) => (i + 1) + '. ' + x).join('  ') || 'none');
+      const ni = document.createElement('p'); ni.textContent = 'Nice to have: ' + (nm(v.nice).join(', ') || 'none');
+      const no = document.createElement('p'); no.textContent = 'Not now: ' + (nm(v.not).join(', ') || 'none') + (v.unrated ? ' · not rated: ' + v.unrated : '');
+      div.append(who, m, ni, no);
+      if (typeof v.note === 'string' && v.note.trim()) { const t = document.createElement('p'); t.textContent = 'Note: ' + v.note; div.appendChild(t); }
+      out.appendChild(div);
+    });
+  }, () => { clearTimeout(timer); st.textContent = 'The saved lists couldn\'t be loaded on this visit.'; });
+}
+
+/* ---------- lightbox ---------- */
+let lastFocus = null;
+function openLb(id) {
+  const s = SHOTS[id]; if (!s) return;
+  lastFocus = document.activeElement;
+  $('#lbTitle').textContent = A[id].name;
+  const box = $('#lbImgs'); box.innerHTML = '';
+  s.imgs.forEach((im) => addImg(box, im[0], im[1], im[2], 'The ' + A[id].name + ' screen', im[2] > im[1] ? 'tall' : ''));
+  $('#lbNote').textContent = s.real ? 'Rising Sun\'s real team totals. No rep or customer names.' : 'A sample screen from Rising Sun\'s setup, with made-up names and numbers.';
+  $('#lb').hidden = false; $('#lbClose').focus();
+}
+function closeLb() { $('#lb').hidden = true; if (lastFocus) lastFocus.focus(); }
+$('#lbClose').addEventListener('click', closeLb);
+$('#lb').addEventListener('click', (e) => { if (e.target.id === 'lb') closeLb(); });
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !$('#lb').hidden) closeLb(); });
+
+render();
+lightUp();
+})();
+</script>
