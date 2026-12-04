@@ -60,9 +60,24 @@ const data = {
 const tpl = fs.readFileSync(path.join(ROOT, 'src', 'rank.html'), 'utf8');
 if (!tpl.includes('/*RANK_DATA*/null')) fail('src/rank.html has no /*RANK_DATA*/null placeholder');
 if (!tpl.includes('{{TITLE}}')) fail('src/rank.html has no {{TITLE}} placeholder');
+
+// Every sample screen goes into the page itself as a data: URI. A picture published beside the page is a request of its
+// own to the frame host, which needs the viewer's claude.ai cookie; Safari blocks that cookie inside the embedded page,
+// so those pictures came up broken for a coordinator on Safari (2026-12-04) while the page itself loaded.
+const IMG_DIR = path.join(ROOT, 'docs', 'img');
+let pics = 0;
+const withPics = tpl.replace(/'img\/([a-z0-9-]+\.jpg)'/g, (m, f) => {
+  const p = path.join(IMG_DIR, f);
+  if (!fs.existsSync(p)) fail('src/rank.html names img/' + f + ', which is not in docs/img/');
+  pics++;
+  return "'data:image/jpeg;base64," + fs.readFileSync(p).toString('base64') + "'";
+});
+if (/["'`(]img\//.test(withPics)) fail('src/rank.html points at an img/ file the build did not write into the page');
+
 const esc = (s) => String(s).replace(/[&<>"']/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
-const out = tpl
-  .replace('{{TITLE}}', esc(r.title))
-  .replace('/*RANK_DATA*/null', JSON.stringify(data).replace(/</g, '\\u003c'));
+const out = withPics
+  .replace('{{TITLE}}', () => esc(r.title))
+  .replace('/*RANK_DATA*/null', () => JSON.stringify(data).replace(/</g, '\\u003c'));
 fs.writeFileSync(OUT, out);
-console.log('build-rank: wrote ' + OUT + ' (' + Object.keys(agents).length + ' agents in ' + r.sections.length + ' sections)');
+console.log('build-rank: wrote ' + OUT + ' (' + Object.keys(agents).length + ' agents in ' + r.sections.length + ' sections, '
+  + pics + ' pictures inside the page, ' + Math.round(Buffer.byteLength(out) / 1024) + ' KB)');

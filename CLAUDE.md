@@ -14,7 +14,10 @@ reads it, so editing in place on either Mac is fine.
 - **A coordinator's ranking page** (`src/rank.html` + `src/build-rank.js`, 2026-12-03): every catalog agent as a card
   (outcome, picture, status, their own words) rated Must have / Nice to have / Not now, must-haves in order, sent to Alan
   through the page's database. README.md has the build and publish steps. The build fails if a catalog agent isn't on the
-  page; the coordinator's JSON and page stay in the private workspace.
+  page; the coordinator's JSON and page stay in the private workspace. The build writes the screens into the page as
+  data: URIs; never publish them beside it again: Safari blocks the cookie such a file needs, and the pictures came up
+  broken for a coordinator on Safari (2026-12-04). The explorer's claude copy still loads `img/` and `portal.html` as
+  files beside it, so it has the same gap on Safari.
 - **Build your own:** the four prompt words live in `OWN_QS` inside the catalog block, and the explorer form and the lineup section both read them. A link to `<explorer>#own` opens the form.
 - **Saved plans** live only in the Claude copy's database (`data/users/me` on https://claude.ai/artifact/3UVCingGLjGF3amYnHuso1). The GitHub copy keeps picks in the visitor's browser, and "Email this plan to Alan" is how they reach him.
 - **The application form** (`src/apply.html` -> `docs/apply.html`, 2026-10-28) is the first step of the sales funnel in the private workspace (`../sales/FUNNEL.md`, `../sales/intake-questions.md`). It stores nothing anywhere: answers go out by the visitor's own mail app and as a short summary in the Calendly link (`a1`, never a name or e-mail). The explorer and lineup link to it only in the GitHub copy (`APPLY_LINK` / `APPLY_BTN` are empty for Claude), so adding it left the Claude copies byte-identical.

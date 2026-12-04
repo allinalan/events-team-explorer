@@ -274,8 +274,10 @@ const A = DATA.agents;
 const LABEL = { must: 'Must have', nice: 'Nice to have', not: 'Not now' };
 
 /* ---------- pictures ---------- */
-// Sample screens published beside the page (img/). Each image is created with createElement, so the page's source
-// holds no image tag whose source is code (claude.ai reads the source before a page can be shared).
+// Sample screens from docs/img/. build-rank.js writes each one into the page as a data: URI, so no picture needs a
+// request of its own (Safari blocks the cookie such a request needs, and the picture comes up broken). Each image is
+// created with createElement, so the page's source holds no image tag whose source is code (claude.ai reads the source
+// before a page can be shared).
 const SHOTS = {
   'schedule-board': { kind: 'browser', imgs: [['img/board.jpg', 1200, 759]] },
   'rep-assistant': { kind: 'phone', imgs: [['img/sunny.jpg', 600, 1298]] },

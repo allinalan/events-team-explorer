@@ -45,12 +45,14 @@ repo, because they carry the coordinator's name. Every other copy builds with `P
 `node src/build-rank.js --coordinator <their.json> --out <page.html>` (after `node build.js`, which writes the catalog it
 reads) builds a page where one coordinator rates every agent Must have, Nice to have or Not now, puts the must-haves in
 order, and sends the list to Alan. Source: `src/rank.html` (artifact form). Each card shows the outcome (the catalog's
-`result`, or the JSON's `rank.outcomes`), a picture (a screen from `img/`, or a drawn sample with made-up names for an agent
+`result`, or the JSON's `rank.outcomes`), a picture (a screen from `docs/img/`, which the build writes into the page itself, or a drawn sample with made-up names for an agent
 with no screen), its status, and the coordinator's own words from a call (`rank.quotes`). No prices and no how-it-works.
 The build stops if a catalog agent is neither placed in a section nor named in `rank.leaveOut`, so a new agent can't go
 missing from someone's page.
 
-Publish it with the `img/` screens beside it and
+Publish the page on its own, with no files beside it: a picture published beside a page is a request of its own, which
+needs the viewer's claude.ai cookie, and Safari blocks that cookie inside the embedded page, so the picture comes up broken.
+Publish it with
 `capabilities: {"db": {"rules": [{"path": "rankings", "read": "admin", "write": "owner"}, {"path": "rankings/{self}", "read": "interact", "write": "interact"}]}, "user": {"scopes": ["profile"]}}`.
 A viewer who can write (an outside person only as an Editor; Viewer and Contributor invitees from outside are read-only)
 sends their list to `rankings/<their id>`, which only Alan reads: the page lists every saved list for him at the top, and
