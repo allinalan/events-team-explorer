@@ -46,12 +46,28 @@ const fill = (html, links) => {
   return out;
 };
 
+// Every claude.ai copy carries its screens inside the page as data: URIs. A screen published beside the page is a
+// request of its own to the frame host, which needs the viewer's claude.ai cookie; Safari (and the Claude app on iPhone,
+// which runs on Safari's engine) blocks that cookie inside the embedded page, so the screens came up broken there while
+// the page itself loaded (2026-12-04). The GitHub copy is an ordinary site and keeps img/ as files.
+const IMG_DIR = path.join(ROOT, 'docs', 'img');
+const inlinePics = (html, file) => {
+  const out = html.replace(/(["'])img\/([a-z0-9-]+\.jpg)\1/g, (m, q, f) => {
+    const p = path.join(IMG_DIR, f);
+    if (!fs.existsSync(p)) throw new Error(file + ': names img/' + f + ', which is not in docs/img/');
+    return q + 'data:image/jpeg;base64,' + fs.readFileSync(p).toString('base64') + q;
+  });
+  if (/["'`(=]img\//.test(out)) throw new Error(file + ': still points at an img/ file the build did not write into the page');
+  return out;
+};
+
 // 2. Claude copy: the artifact form (no doctype; the Artifact tool wraps it), linking to the other artifact. The
 // application form is public-only (Alan uses the Claude explorer on his own calls), so the Claude copies carry no link to it.
-const claudeLinks = { LINEUP_URL: CLAUDE_LINEUP, EXPLORER_URL: CLAUDE_EXPLORER, APPLY_LINK: '', APPLY_BTN: '', PRESET: 'null' };
-fs.writeFileSync(path.join(BUILD, 'claude/agent-explorer.html'), fill(explorer, claudeLinks));
+// The portal stays a file beside the page (see above); where it can't load, the page offers the public copy in a new tab.
+const claudeLinks = { LINEUP_URL: CLAUDE_LINEUP, EXPLORER_URL: CLAUDE_EXPLORER, PORTAL_URL: SITE + 'portal.html', APPLY_LINK: '', APPLY_BTN: '', PRESET: 'null' };
+fs.writeFileSync(path.join(BUILD, 'claude/agent-explorer.html'), inlinePics(fill(explorer, claudeLinks), 'agent-explorer.html'));
 fs.writeFileSync(path.join(BUILD, 'claude/portal.html'), portalDoc(portal));   // published as the explorer's file portal.html
-fs.writeFileSync(path.join(BUILD, 'claude/agent-lineup.html'), fill(lineup, claudeLinks));
+fs.writeFileSync(path.join(BUILD, 'claude/agent-lineup.html'), inlinePics(fill(lineup, claudeLinks), 'agent-lineup.html'));
 
 // 3. GitHub copy: a full document with the same reset the Artifact tool adds, so it renders the same,
 // plus noindex and a link preview for texts.
@@ -80,7 +96,7 @@ function pagesDoc(html, { description, file }) {
   return `<!doctype html>\n<html lang="en">\n<head>\n${head}\n</head>\n<body>\n${html.slice(start)}\n</body>\n</html>\n`;
 }
 const pagesLinks = {
-  LINEUP_URL: 'lineup.html', EXPLORER_URL: './',
+  LINEUP_URL: 'lineup.html', EXPLORER_URL: './', PORTAL_URL: 'portal.html',
   APPLY_LINK: '<a href="apply.html">See if it fits your team</a>',
   APPLY_BTN: '<a class="btn ghost" href="apply.html">See if it fits your team</a>',
   PRESET: 'null',
@@ -121,10 +137,10 @@ if (coordFile) {
   if (/Taylor|treese/.test(theirs)) throw new Error('the sample coordinator is still in their portal');
   const title = '<title>Events Team Agent Explorer</title>';
   if (!explorer.includes(title)) throw new Error('src/explorer.html: ' + title + ' not found');
-  const own = fill(explorer.replace(title, `<title>${c.title.replace(/[<>&]/g, '')}</title>`), {
-    LINEUP_URL: SITE + 'lineup.html', EXPLORER_URL: SITE, APPLY_LINK: '', APPLY_BTN: '',
+  const own = inlinePics(fill(explorer.replace(title, `<title>${c.title.replace(/[<>&]/g, '')}</title>`), {
+    LINEUP_URL: SITE + 'lineup.html', EXPLORER_URL: SITE, PORTAL_URL: SITE + 'portal.html', APPLY_LINK: '', APPLY_BTN: '',
     PRESET: JSON.stringify(c.preset).replace(/</g, '\\u003c'),
-  });
+  }), out);
   const portalOut = out.replace(/\.html$/, '') + '-portal.html';   // publish it as the page's file portal.html
   fs.writeFileSync(out, own);
   fs.writeFileSync(portalOut, portalDoc(theirs));

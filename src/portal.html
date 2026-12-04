@@ -1415,5 +1415,7 @@ details > summary { cursor: pointer; font-weight: 600; color: var(--sun-ink); }
   render();
   // Tell the page around this example that it loaded (the explorer shows a note if it never does).
   try { if (window.parent !== window) window.parent.postMessage({ blockDemo: 'ready' }, '*'); } catch (e) { /* standalone */ }
+  // Answer when the page asks, in case it started listening after the line above was sent.
+  window.addEventListener('message', (e) => { if (e.source === window.parent && e.data && e.data.blockDemo === 'ping') { try { window.parent.postMessage({ blockDemo: 'ready' }, '*'); } catch (err) { /* standalone */ } } });
 })();
 </script>

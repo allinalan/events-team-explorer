@@ -28,7 +28,10 @@ coming with the events line), Help and Settings. On a phone, like The Block sinc
 Agents, Roster, Texts and More, and More lists the rest (the sidebar still lists every page). Nothing in it is sent anywhere. `build.js` writes it as `portal.html` next to every copy
 (`docs/portal.html`, `build/claude/portal.html`, and `<page>-portal.html` for a coordinator's copy), and the explorer
 loads it with `<iframe src="portal.html">`, with Computer / Phone and Full screen; it posts `{blockDemo: 'ready'}` to the
-page when it loads. Publish it with the page as the file `portal.html`. Never put it back into an iframe `srcdoc`:
+page when it loads, and again when the page asks (`{blockDemo: 'ping'}`). Publish it with the page as the file `portal.html`.
+Safari and the Claude app on iPhone refuse a file beside a claude.ai page (they block the sign-in cookie it needs inside
+the embedded page), so there the frame never says ready: the explorer then hides it and links to the public copy
+(`{{PORTAL_URL}}`) in a new tab. Never put it back into an iframe `srcdoc`:
 claude.ai then refuses to share the page ("This version couldn't be reviewed for sharing", 2026-11-06). It was made 2026-11-06 from the proposal's example portal and brought up to The Block's main at 9521d2a.
 When The Block changes in a way coordinators should see, change `src/portal.html` and rebuild.
 
@@ -65,6 +68,9 @@ page carry the coordinator's name, so both live in the private workspace (`../cl
 2. `node build.js` writes `docs/` (the GitHub copy) and `build/claude/` (the Claude copy). If the public check fails, `docs/` is left unchanged and the build exits 1.
 3. Commit and push. Pages republishes `docs/` from `main` within a minute or two.
 4. Republish the Claude copies with the Artifact tool: `build/claude/agent-explorer.html` to the explorer URL, with `files: {"portal.html": "build/claude/portal.html"}`, and `build/claude/agent-lineup.html` to the lineup URL. Leave `capabilities` out so the explorer keeps its saved plans.
+   The Claude copies carry their screens inside the page (`build.js` writes each `docs/img/` screen in as a data: URI), so
+   publish no `img/` files beside them: Safari and the Claude app on iPhone show a file beside a claude.ai page as broken
+   (2026-12-04). The GitHub copy is an ordinary site and keeps `img/` as files.
 
 The two pages link to each other. The source uses `{{LINEUP_URL}}` and `{{EXPLORER_URL}}`, and `build.js` fills them in for each copy, so a GitHub visitor never lands on a claude.ai sign-in screen.
 

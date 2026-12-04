@@ -428,6 +428,7 @@ input:focus, select:focus, textarea:focus { outline: 2px solid var(--sun); outli
 .pd-live.full .pd-frame, .pd-live.full .pd-frame iframe { height: 100%; }
 body.pd-open { overflow: hidden; }
 .pd-fail, .pd-fine { color: var(--muted); font-size: 15px; }
+.pd-live.failed .pd-frame, .pd-live.failed .pd-ctl { display: none; }
 .pd-fine { margin-top: 14px; max-width: 80ch; }
 @media (max-width: 700px) { .pd-frame iframe { height: 680px; } }
 .preset-note { margin-top: 20px; max-width: 70ch; background: var(--sun-soft); border-radius: 14px; padding: 14px 18px; font-size: 16.5px; }
@@ -581,7 +582,7 @@ footer { padding-block: 40px 56px; color: var(--muted); font-size: 14.5px; }
           <button class="btn" type="button" id="pd-full">Full screen</button>
         </div>
         <div class="pd-frame"><iframe id="pd-frame" title="Example coordinator portal with sample data" src="portal.html"></iframe></div>
-        <p class="pd-fail" id="pd-fail" hidden>The example portal didn't load on this screen. Ask me and I'll walk you through it.</p>
+        <p class="pd-fail" id="pd-fail" hidden>The example portal didn't load on this screen. <a href="portal.html" target="_blank" rel="noopener">Open it in its own tab</a>, or ask me and I'll walk you through it.</p>
       </div>
       <p class="pd-fine">It runs for the Rising Sun events team today. Yours opens within a week of signing. Texts and approvals come with your events line, before go-live.</p>
     </div>
@@ -1762,8 +1763,16 @@ $('#planPick').addEventListener('change', (e) => {
   const setFull = (on) => { box.classList.toggle('full', on); document.body.classList.toggle('pd-open', on); full.textContent = on ? 'Close full screen' : 'Full screen'; };
   full.addEventListener('click', () => setFull(!box.classList.contains('full')));
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && box.classList.contains('full')) setFull(false); });
-  window.addEventListener('message', (e) => { if (e.source === frame.contentWindow && e.data && e.data.blockDemo === 'ready') { ok = true; fail.hidden = true; } });
-  setTimeout(() => { if (!ok) fail.hidden = false; }, 10000);
+  const fellBack = (on) => { box.classList.toggle('failed', on); fail.hidden = !on; if (on && box.classList.contains('full')) setFull(false); };
+  window.addEventListener('message', (e) => { if (e.source === frame.contentWindow && e.data && e.data.blockDemo === 'ready') { ok = true; fellBack(false); } });
+  // A frame that finished loading without saying ready is an error page: Safari and the Claude app on iPhone refuse a
+  // file beside a claude.ai page. Swap the blank frame for a link to the public copy instead of leaving it empty.
+  const loaded = () => setTimeout(() => { if (!ok) fellBack(true); }, 1500);
+  frame.addEventListener('load', loaded);
+  // The frame may have finished before this ran (an error page is tiny): check now, and ask a loaded portal to say ready again.
+  try { const d = frame.contentDocument; if (d && d.readyState === 'complete' && d.URL !== 'about:blank') loaded(); } catch (e) { /* another origin: the load event or the 10 s check covers it */ }
+  try { frame.contentWindow.postMessage({ blockDemo: 'ping' }, '*'); } catch (e) { /* not there yet: it says ready when it loads */ }
+  setTimeout(() => { if (!ok) fellBack(true); }, 10000);
 })();
 
 /* ---------- start ---------- */
